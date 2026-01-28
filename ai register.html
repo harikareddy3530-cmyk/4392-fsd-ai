@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Registration Form</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    background: #fff;
+    max-width: 420px;
+    width: 100%;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  label {
+    font-weight: bold;
+    margin-top: 12px;
+    display: block;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+
+  .hint {
+    font-size: 13px;
+    margin-top: 5px;
+  }
+
+  .success {
+    color: green;
+  }
+
+  .error {
+    color: red;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background: #667eea;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #5563c1;
+  }
+
+  @media (max-width: 480px) {
+    .container {
+      padding: 18px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>AI Registration</h2>
+
+  <form id="registerForm">
+    <label>Full Name</label>
+    <input type="text" id="name" required>
+
+    <label>Email</label>
+    <input type="email" id="email" required>
+    <div class="hint" id="emailHint"></div>
+
+    <label>Username</label>
+    <input type="text" id="username" required>
+    <div class="hint" id="userHint"></div>
+
+    <label>Password</label>
+    <input type="password" id="password" required>
+    <div class="hint" id="passHint"></div>
+
+    <label>Confirm Password</label>
+    <input type="password" id="confirmPassword" required>
+    <div class="hint" id="confirmHint"></div>
+
+    <button type="submit">Register</button>
+  </form>
+</div>
+
+<script>
+  const email = document.getElementById("email");
+  const username = document.getElementById("username");
+  const password = document.getElementById("password");
+  const confirmPassword = document.getElementById("confirmPassword");
+
+  const emailHint = document.getElementById("emailHint");
+  const userHint = document.getElementById("userHint");
+  const passHint = document.getElementById("passHint");
+  const confirmHint = document.getElementById("confirmHint");
+
+  // AI-style email check
+  email.addEventListener("input", () => {
+    if (!email.value.includes("@")) {
+      emailHint.textContent = "AI Tip: Email should include @ symbol";
+      emailHint.className = "hint error";
+    } else {
+      emailHint.textContent = "Email looks good ✔";
+      emailHint.className = "hint success";
+    }
+  });
+
+  // AI username suggestion
+  username.addEventListener("input", () => {
+    if (username.value.length < 5) {
+      userHint.textContent = "AI Suggestion: Use at least 5 characters";
+      userHint.className = "hint error";
+    } else {
+      userHint.textContent = "Username available ✔";
+      userHint.className = "hint success";
+    }
+  });
+
+  // AI password strength check
+  password.addEventListener("input", () => {
+    const strong =
+      password.value.length >= 8 &&
+      /[A-Z]/.test(password.value) &&
+      /[0-9]/.test(password.value);
+
+    if (strong) {
+      passHint.textContent = "Strong password 💪";
+      passHint.className = "hint success";
+    } else {
+      passHint.textContent =
+        "AI Tip: 8+ chars, 1 capital letter, 1 number";
+      passHint.className = "hint error";
+    }
+  });
+
+  // Password match check
+  confirmPassword.addEventListener("input", () => {
+    if (confirmPassword.value === password.value) {
+      confirmHint.textContent = "Passwords match ✔";
+      confirmHint.className = "hint success";
+    } else {
+      confirmHint.textContent = "Passwords do not match";
+      confirmHint.className = "hint error";
+    }
+  });
+
+  // Save data locally
+  document.getElementById("registerForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    if (password.value !== confirmPassword.value) {
+      alert("Fix errors before submitting");
+      return;
+    }
+
+    const userData = {
+      name: document.getElementById("name").value,
+      email: email.value,
+      username: username.value,
+      registeredAt: new Date().toISOString()
+    };
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    users.push(userData);
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Registration Successful!");
+    e.target.reset();
+  });
+</script>
+
+</body>
+</html>
